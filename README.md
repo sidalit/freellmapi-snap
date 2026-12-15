@@ -37,7 +37,7 @@ The database and its encryption key are stored under `/var/snap/freellmapi/commo
 ## Limitations
 
 - The dashboard and API listen on `127.0.0.1` for clients on the same machine.
-- Use `--dry-run` to preview host agent settings and apply them manually. Launch host agents directly. The CLI's `doctor` command has limited visibility into host settings.
+- Use `--dry-run` to preview host agent settings and apply them manually. The snap cannot read your existing settings, so the preview shows a complete file under `~/snap/freellmapi/`. Merge its lines into your own file. Launch host agents directly. The CLI's `doctor` command has limited visibility into host settings.
 
 ## Build
 
