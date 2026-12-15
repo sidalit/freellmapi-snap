@@ -55,6 +55,7 @@ apps:
       ALLOWED_HOSTS: 127.0.0.1,localhost
       FREEAPI_DB_PATH: $SNAP_COMMON/data/freeapi.db
       FREEAPI_ENV_PATH: $SNAP_COMMON/data/.env
+      FREEAPI_DB_DIR_HARDENING: '1'
       FREEAPI_VERSION: $SNAP_VERSION
       FREELLMAPI_UPDATE_CHECK: 'off'
     plugs:
