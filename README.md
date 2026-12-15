@@ -30,12 +30,14 @@ sudo snap install freellmapi
 
 The `freellmapi.server` service starts automatically. Open the [dashboard](http://127.0.0.1:3001) to finish setup, add providers and create an API key. Set your OpenAI-compatible client's base URL to `http://127.0.0.1:3001/v1`.
 
+Run `freellmapi --help` for CLI commands or `freellmapi keys --help` for provider key management. The `keys` commands use a [dashboard session token](https://github.com/tashfeenahmed/freellmapi/tree/main/cli#provider-keys).
+
 The database and its encryption key are stored under `/var/snap/freellmapi/common`. Back them up together.
 
 ## Limitations
 
 - The dashboard and API listen on `127.0.0.1` for clients on the same machine.
-- Configure your AI clients manually with the base URL and API key from the dashboard.
+- Use `--dry-run` to preview host agent settings and apply them manually. Launch host agents directly. The CLI's `doctor` command has limited visibility into host settings.
 
 ## Build
 

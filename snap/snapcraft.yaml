@@ -7,12 +7,15 @@ summary: Self-hosted OpenAI-compatible gateway for AI providers
 description: |
   FreeLLMAPI routes requests to multiple AI providers through one
   OpenAI-compatible API. Use the web dashboard to configure providers,
-  manage API keys and monitor usage.
+  manage API keys and monitor usage. Run freellmapi --help for the CLI.
 
   The service starts after installation and listens on 127.0.0.1:3001.
   Open http://127.0.0.1:3001 to create the first account and add providers.
   Set your client's base URL to http://127.0.0.1:3001/v1 and use an API key
   from the dashboard.
+
+  The CLI can manage provider keys and print setup instructions. Host
+  agents must be configured and launched separately.
 
   Back up /var/snap/freellmapi/common/data as a unit to keep the database
   and its encryption key together.
@@ -36,6 +39,10 @@ system-usernames:
   _daemon_: shared
 
 apps:
+  freellmapi:
+    command: bin/node $SNAP/app/cli/dist/index.js
+    plugs: [network]
+
   server:
     command: bin/freellmapi-launch
     daemon: simple
@@ -84,19 +91,24 @@ parts:
     build-packages:
       - g++
       - make
+      - patch
       - python3
     build-environment:
       - PATH: $CRAFT_STAGE/bin:$PATH
       - npm_config_audit: 'false'
       - npm_config_fund: 'false'
+    override-pull: |
+      craftctl default
+      patch -p1 < "$CRAFT_PROJECT_DIR/snap/patches/cli-confinement.patch"
     override-build: |
       npm ci
       npm run build -w server
       npm run build -w client
+      npm run build -w cli
 
-      # Install the server-only dependency set from the same lockfile.
+      # Keep only the server and CLI runtime dependencies.
       npm pkg delete devDependencies workspaces
-      npm pkg set 'workspaces[0]=shared' 'workspaces[1]=server'
+      npm pkg set 'workspaces[0]=shared' 'workspaces[1]=server' 'workspaces[2]=cli'
       npm ci --omit=dev
 
       node --input-type=module <<'EOF'
@@ -107,12 +119,14 @@ parts:
       new Database(':memory:').close();
       require('sharp');
       EOF
+      node cli/dist/index.js --help > /dev/null
 
       app="$CRAFT_PART_INSTALL/app"
-      mkdir -p "$app/server" "$app/client" server/node_modules
+      mkdir -p "$app/server" "$app/client" "$app/cli" server/node_modules cli/node_modules
       cp -a node_modules shared "$app/"
       cp -a server/dist server/node_modules server/package.json "$app/server/"
       cp -a client/dist "$app/client/"
+      cp -a cli/dist cli/node_modules cli/package.json cli/tools.json "$app/cli/"
       install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/freellmapi/LICENSE"
 
   scripts:
