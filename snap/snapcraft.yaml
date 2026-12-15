@@ -1,0 +1,120 @@
+name: freellmapi
+base: core26
+version: '0.16.72'
+title: FreeLLMAPI
+icon: snap/gui/freellmapi.png
+summary: Self-hosted OpenAI-compatible gateway for AI providers
+description: |
+  FreeLLMAPI routes requests to multiple AI providers through one
+  OpenAI-compatible API. Use the web dashboard to configure providers,
+  manage API keys and monitor usage.
+
+  The service starts after installation and listens on 127.0.0.1:3001.
+  Open http://127.0.0.1:3001 to create the first account and add providers.
+  Set your client's base URL to http://127.0.0.1:3001/v1 and use an API key
+  from the dashboard.
+
+  Back up /var/snap/freellmapi/common/data as a unit to keep the database
+  and its encryption key together.
+license: MIT
+grade: stable
+confinement: strict
+website: https://freellmapi.co/
+source-code:
+  - https://github.com/tashfeenahmed/freellmapi
+  - https://github.com/sidalit/freellmapi-snap
+issues:
+  - https://github.com/tashfeenahmed/freellmapi/issues
+  - https://github.com/sidalit/freellmapi-snap/issues
+contact: https://github.com/sidalit/freellmapi-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+
+system-usernames:
+  _daemon_: shared
+
+apps:
+  server:
+    command: bin/freellmapi-launch
+    daemon: simple
+    restart-condition: on-failure
+    environment:
+      NODE_ENV: production
+      HOST: 127.0.0.1
+      PORT: '3001'
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+      FREEAPI_DB_PATH: $SNAP_COMMON/data/freeapi.db
+      FREEAPI_ENV_PATH: $SNAP_COMMON/data/.env
+      FREEAPI_VERSION: $SNAP_VERSION
+      FREELLMAPI_UPDATE_CHECK: 'off'
+    plugs:
+      - network
+      - network-bind
+
+parts:
+  node:
+    plugin: nil
+    build-packages:
+      - curl
+      - xz-utils
+    override-build: |
+      version=24.22.2
+      case "$CRAFT_ARCH_BUILD_FOR" in
+        amd64) arch=x64 sum=48cc0e21e048790e54c0cf5749c2725005313d652651c40b7a21feb9697aaf75 ;;
+        arm64) arch=arm64 sum=eb187837a2230d4047161ac0be008584e16b46f726e9c9490ee35dc6b17d9ba8 ;;
+        *) echo "Unsupported architecture: $CRAFT_ARCH_BUILD_FOR" >&2; exit 1 ;;
+      esac
+      tarball="node-v$version-linux-$arch.tar.xz"
+      curl -fsSLo "$tarball" "https://nodejs.org/dist/v$version/$tarball"
+      echo "$sum  $tarball" | sha256sum -c -
+      tar -xJf "$tarball" -C "$CRAFT_PART_INSTALL" --strip-components=1 --no-same-owner
+      install -Dm644 "$CRAFT_PART_INSTALL/LICENSE" "$CRAFT_PART_INSTALL/share/doc/node/LICENSE"
+    prime:
+      - bin/node
+      - share/doc/node
+
+  freellmapi:
+    after: [node]
+    plugin: nil
+    source: https://github.com/tashfeenahmed/freellmapi.git
+    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    source-depth: 1
+    build-packages:
+      - g++
+      - make
+      - python3
+    build-environment:
+      - PATH: $CRAFT_STAGE/bin:$PATH
+      - npm_config_audit: 'false'
+      - npm_config_fund: 'false'
+    override-build: |
+      npm ci
+      npm run build -w server
+      npm run build -w client
+
+      # Install the server-only dependency set from the same lockfile.
+      npm pkg delete devDependencies workspaces
+      npm pkg set 'workspaces[0]=shared' 'workspaces[1]=server'
+      npm ci --omit=dev
+
+      node --input-type=module <<'EOF'
+      import { createRequire } from 'node:module';
+      import { resolve } from 'node:path';
+      const require = createRequire(resolve('server/package.json'));
+      const Database = require('better-sqlite3');
+      new Database(':memory:').close();
+      require('sharp');
+      EOF
+
+      app="$CRAFT_PART_INSTALL/app"
+      mkdir -p "$app/server" "$app/client" server/node_modules
+      cp -a node_modules shared "$app/"
+      cp -a server/dist server/node_modules server/package.json "$app/server/"
+      cp -a client/dist "$app/client/"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/freellmapi/LICENSE"
+
+  scripts:
+    plugin: dump
+    source: snap/local

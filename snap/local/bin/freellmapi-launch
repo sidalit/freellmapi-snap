@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+umask 077
+cd "$SNAP_COMMON/data"
+export HOME="$PWD"
+exec /usr/bin/setpriv --clear-groups --reuid _daemon_ --regid _daemon_ -- \
+  "$SNAP/bin/node" "$SNAP/app/server/dist/index.js"

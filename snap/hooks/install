@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+umask 077
+data="$SNAP_COMMON/data"
+mkdir -p "$data"
+
+if [ ! -e "$data/.env" ]; then
+  key=$(openssl rand -hex 32)
+  temporary=$(mktemp "$data/.env.XXXXXX")
+  trap 'rm -f "$temporary"' EXIT
+  printf 'ENCRYPTION_KEY=%s\n' "$key" > "$temporary"
+  mv "$temporary" "$data/.env"
+fi
+
+chown _daemon_:_daemon_ "$data" "$data/.env"
