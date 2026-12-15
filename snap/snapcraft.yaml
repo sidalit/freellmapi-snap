@@ -41,7 +41,8 @@ system-usernames:
 apps:
   freellmapi:
     command: bin/node $SNAP/app/cli/dist/index.js
-    plugs: [network]
+    plugs:
+      - network
 
   server:
     command: bin/freellmapi-launch
