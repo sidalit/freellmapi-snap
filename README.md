@@ -42,6 +42,7 @@ The database and its encryption key are stored under `/var/snap/freellmapi/commo
 ## Build
 
 ```bash
+git clone https://github.com/sidalit/freellmapi-snap.git
 cd freellmapi-snap
 sudo snap install snapcraft --classic
 snapcraft pack
@@ -49,8 +50,9 @@ snapcraft pack
 
 ## Support
 
+- **Installation or snap issues:** [open a packaging issue](https://github.com/sidalit/freellmapi-snap/issues).
 - **Application bugs:** [report them upstream](https://github.com/tashfeenahmed/freellmapi/issues).
 
 ## License
 
-Snap packaging is licensed under [MIT](LICENSE).
+Snap packaging: [MIT](https://github.com/sidalit/freellmapi-snap/blob/main/LICENSE).
