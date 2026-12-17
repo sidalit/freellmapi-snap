@@ -12,7 +12,7 @@
 [![Maintainer: sidaliteir](https://img.shields.io/badge/Maintainer-sidaliteir-2C8C3C?logo=snapcraft&logoColor=white)](https://snapcraft.io/publisher/sidaliteir)
 ![Architectures: amd64, arm64](https://img.shields.io/badge/Architectures-amd64%20%7C%20arm64-2C8C3C?logo=linux&logoColor=white)
 
-[Getting Started](#getting-started) · [Limitations](#limitations) · [Build](#build) · [Support](#support) · [License](#license)
+[Getting Started](#getting-started) · [Configure](#configure) · [Limitations](#limitations) · [Build](#build) · [Support](#support) · [License](#license)
 
 Unofficial snap packaging for [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi), a local gateway that routes requests across AI providers through a single API.
 
@@ -33,6 +33,10 @@ The `freellmapi.server` service starts automatically. Open the [dashboard](http:
 Run `freellmapi --help` for CLI commands or `freellmapi keys --help` for provider key management. The `keys` commands use a [dashboard session token](https://github.com/tashfeenahmed/freellmapi/tree/main/cli#provider-keys).
 
 The database and its encryption key are stored under `/var/snap/freellmapi/common`. Back them up together.
+
+## Configure
+
+There are no `snap set` options.
 
 ## Limitations
 
