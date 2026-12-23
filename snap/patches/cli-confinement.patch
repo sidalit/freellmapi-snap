@@ -1,17 +1,36 @@
 diff --git a/cli/src/index.ts b/cli/src/index.ts
 --- a/cli/src/index.ts
 +++ b/cli/src/index.ts
-@@ -345,6 +345,9 @@
- async function setup(command: string, options: CliOptions): Promise<void> {
-   const tool = getTool(command.replace(/^setup-/, ''));
-   if (!tool) throw new Error(`Unknown setup command '${command}'`);
-+  if (process.env.SNAP_NAME === 'freellmapi' && tool.configType === 'file' && !options.dryRun) {
+@@ -351,6 +351,12 @@
+   notes: string[];
+ }
+ 
++function rejectSnapSetup(command: string, dryRun: boolean): void {
++  if (process.env.SNAP_NAME === 'freellmapi' && !dryRun && getTool(command.replace(/^setup-/, ''))?.configType === 'file') {
 +    throw new Error('This snap cannot update host agent settings. Use --dry-run to preview them and apply them manually.');
 +  }
-   const apiKey = options.apiKey ?? await promptForKey();
++}
++
+ /** Everything `setup-*` does except printing, so the MCP server (whose stdout
+  *  is the protocol) can run it too. */
+ export async function applySetup(
+@@ -361,6 +367,7 @@
+ ): Promise<SetupResult> {
+   const tool = getTool(command.replace(/^setup-/, ''));
+   if (!tool) throw new Error(`Unknown setup command '${command}'`);
++  rejectSnapSetup(command, options.dryRun);
    const rosters = await catalogs(options.url, apiKey);
    // --model was parsed but never reached the generators, so `setup-x --model y`
-@@ -557,6 +560,9 @@
+   // silently wrote whatever primaryModel() preferred. Validate it against the
+@@ -403,6 +410,7 @@
+ 
+ async function setup(command: string, options: CliOptions): Promise<void> {
+   if (!getTool(command.replace(/^setup-/, ''))) throw new Error(`Unknown setup command '${command}'`);
++  rejectSnapSetup(command, options.dryRun);
+   const apiKey = options.apiKey ?? await promptForKey();
+   const { files, notes } = await applySetup(command, options, apiKey);
+   if (files.length === 0) {
+@@ -602,6 +610,9 @@
    // Only the launch commands accept options this CLI does not know: they pass
    // them to the agent (#2180). Everywhere else a typo stays an error.
    const launching = LAUNCH_COMMANDS.has(command);

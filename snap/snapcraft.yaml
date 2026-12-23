@@ -1,6 +1,6 @@
 name: freellmapi
 base: core26
-version: '0.16.72'
+version: '0.16.82'
 title: FreeLLMAPI
 icon: snap/gui/freellmapi.png
 summary: Self-hosted OpenAI-compatible gateway for AI providers
