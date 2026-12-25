@@ -6,19 +6,34 @@ icon: snap/gui/freellmapi.png
 summary: Self-hosted OpenAI-compatible gateway for AI providers
 description: |
   FreeLLMAPI routes requests to multiple AI providers through one
-  OpenAI-compatible API. Use the web dashboard to configure providers,
-  manage API keys and monitor usage. Run freellmapi --help for the CLI.
+  OpenAI-compatible API. Use the web dashboard to configure providers, manage
+  API keys and monitor usage.
 
-  The service starts after installation and listens on 127.0.0.1:3001.
-  Open http://127.0.0.1:3001 to create the first account and add providers.
-  Set your client's base URL to http://127.0.0.1:3001/v1 and use an API key
-  from the dashboard.
+  **Requirements**
 
-  The CLI can manage provider keys and print setup instructions. Host
-  agents must be configured and launched separately.
+  You need your own API key for the AI providers you want to use.
 
-  Back up /var/snap/freellmapi/common/data as a unit to keep the database
-  and its encryption key together.
+  **Getting started**
+
+  The service starts after installation on `http://127.0.0.1:3001`. Open it,
+  create the first account, add your providers and create an API key. Then set
+  the base URL of your client to `http://127.0.0.1:3001/v1`.
+
+  To see the commands of the command-line client:
+
+     freellmapi --help
+     freellmapi keys --help
+
+  **Settings**
+
+  The database and its encryption key are stored in
+  /var/snap/freellmapi/common/data. Back them up together.
+
+  **Access**
+
+  The dashboard and API need no extra connection and are reachable from this
+  machine only. The snap cannot change the settings of AI agents installed on
+  your system, so configure those yourself.
 license: MIT
 grade: stable
 confinement: strict
